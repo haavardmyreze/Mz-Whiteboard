@@ -986,6 +986,13 @@ and nothing is moved across for it. Start from a fresh `data` folder when it doe
 `node scripts/restore-board.js` to list them, then `node scripts/restore-board.js <board id>`. It
 comes back at the top level of its workspace.
 
+**Deleting for good.** Deleted boards, versions and comments stay in the database, and every uploaded
+file stays in `data/uploads/` whatever happens to what showed it. To clear them out, stop the server
+and run `node scripts/purge-deleted.js`: it lists the deleted boards, versions and comments and the
+uploaded files nothing uses any more, and changes nothing. Run it again with `--yes` to delete them.
+Files still on a board, in a board's history (what undo and putting a board back reach), in a version
+or a playlist are kept. A purged version's number can be given to a new one.
+
 ## Searching across boards
 
 Every item on every board is indexed by what it is, what it is called, which frame holds it and which
@@ -1148,6 +1155,6 @@ public/boot.js     Theme and layout set before the page paints
 public/login.html  Sign-in page (password and Google modes)
 public/style.css   All styling
 public/view3d.js   The player's 3D view: a project's model of its venue, with the piece on its screens (docs/3d-preview.md)
-scripts/           restore-board.js: bring back a deleted board
+scripts/           restore-board.js: bring back a deleted board; purge-deleted.js: delete what was deleted, and unused files, for good
 test/              npm test: sign-in, uploads, live sync, workspaces, links, presenting, the database, catalogue, versions, filing (reading what is typed, learned names, likeness), comments, notifications, snapping, animatics (their edit, their arithmetic, their cut written out) and asking Claude (against a stand-in)
 ```

@@ -4690,6 +4690,9 @@ server.listen(PORT, HOST, () => {
   console.log(`Boards by Myreze is running. ${boards.size} board(s) loaded from ${DATA_DIR}. Sign-in: ${auth.mode}`);
   console.log(`  Claude:        ${ai.enabled ? `on, ${ai.model} (suggests names when importing and in batch edit)` : 'off (set ANTHROPIC_API_KEY to turn it on)'}`);
   console.log(`  This machine:  http://localhost:${PORT}`);
+  if (auth.publicUrl) console.log(`  Public:        ${auth.publicUrl}`);
+  // Listening on this machine only (HOST=127.0.0.1), nobody on the network can reach it directly.
+  if (HOST === 'localhost' || isLoopback(HOST)) return;
   for (const list of Object.values(os.networkInterfaces())) {
     for (const net of list || []) {
       if (net.family === 'IPv4' && !net.internal) console.log(`  On the network: http://${net.address}:${PORT}`);

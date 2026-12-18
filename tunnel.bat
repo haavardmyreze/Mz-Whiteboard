@@ -20,6 +20,26 @@ if errorlevel 1 (
   )
 )
 if "%PORT%"=="" set PORT=4680
+rem The fixed tunnel made once for your own domain (see DEPLOY.md). Without one, a quick tunnel at a random address.
+if "%TUNNEL%"=="" set TUNNEL=boards
+"%CF%" tunnel info %TUNNEL% >nul 2>nul
+if errorlevel 1 goto :quick
+
+echo.
+echo  ================= Public tunnel =================
+echo   Boards by Myreze (start.bat) must be running first.
+echo   This window carries the fixed tunnel "%TUNNEL%" to
+echo   the address in PUBLIC_URL. Leave it open: the
+echo   address stops working when it is closed.
+echo  =================================================
+echo.
+"%CF%" tunnel run --url http://localhost:%PORT% %TUNNEL%
+echo.
+echo  The tunnel has stopped.
+pause
+exit /b 0
+
+:quick
 echo.
 echo  ================= Public tunnel =================
 echo   Boards by Myreze (start.bat) must be running first.

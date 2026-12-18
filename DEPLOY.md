@@ -137,11 +137,25 @@ Changes to the list take effect on restart.
 
 **2. A public address and tunnel.** The simplest safe route is a
 [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/):
-a domain on Cloudflare (about $10 a year), `cloudflared` installed on this PC as a service, and a
-tunnel that sends `boards.example.com` to `http://localhost:4680`. It makes only an outbound
-connection, so no router ports are opened, and it provides HTTPS. Do not add Cloudflare Access in front:
+a domain on Cloudflare (about $10 a year) and a tunnel that sends `boards.example.com` to
+`http://localhost:4680`. It makes only an outbound connection, so no router ports are opened, and it
+provides HTTPS. Make it once:
+
+```bat
+cloudflared tunnel login
+cloudflared tunnel create boards
+cloudflared tunnel route dns boards boards.example.com
+```
+
+`login` opens Cloudflare in the browser to choose the domain; `create` writes the tunnel's secret to
+`%USERPROFILE%\.cloudflared`. From then on `tunnel.bat` finds the tunnel named `boards` (another name
+goes in the `TUNNEL` variable) and carries it, instead of a quick tunnel, for as long as its window is open.
+If the address shows Cloudflare's "There is nothing here yet" page, something else on the domain
+answers first: a holding page for a new domain is often a Worker with a route for `*.example.com/*`.
+Remove that route (Workers Routes, under the domain in the Cloudflare dashboard). Do not add Cloudflare Access in front:
 the app does its own sign-in, and read-only links and presentation links (`/s/...`, `/p/...`) must stay reachable without one. Set `HOST=127.0.0.1` in
-`.env` so the tunnel is the only way in from outside (people on your own network then use the public address too).
+`.env` so the tunnel is the only way in from outside (people on your own network then use the public address too,
+and so do you: a sign-in made on `localhost` would land on the public address), and `TRUST_PROXY=cloudflare`.
 
 **3. Keep it up.** The PC must stay awake and on. Back up the `data` folder; it holds every board and upload.
 
